@@ -1,6 +1,8 @@
 const express = require('express');
 const { nanoid } = require('nanoid');
 const cors = require('cors'); 
+const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
 
 const app = express();
 const port = 3000;
@@ -12,7 +14,6 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
 
 app.use((req, res, next) => {
     res.on('finish', () => {
@@ -37,14 +38,107 @@ let catalogs = [
     { id: nanoid(6), title: 'Батончик "Snickers"', category: 'Еда', description: 'С лесным орехом, 50г', price: 70, stock: 100 },
 ];
 
+const swaggerOptions = {
+    definition: {
+        openapi: '3.0.0',
+        info: {
+            title: 'API магазина',
+            version: '1.0.0',
+            description: 'API для управления каталогом товаров магазина'
+        },
+        servers: [
+            {
+                url: `http://localhost:${port}`,
+                description: 'локальный сервер'
+            },
+        ],
+    },
+    apis: ['app.js']
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 app.get('/', (req, res) => {
     res.send('Главная страница API магазина');
 });
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Catalog:
+ *       type: object
+ *       required:
+ *         - title
+ *         - category
+ *         - description
+ *         - price
+ *         - stock
+ *       properties:
+ *         id:
+ *           type: string
+ *           description: Уникальный идентификатор товара
+ *         title:
+ *           type: string
+ *           description: Название товара
+ *         category:
+ *           type: string
+ *           description: Категория товара
+ *         description:
+ *           type: string
+ *           description: Описание товара
+ *         price:
+ *           type: number
+ *           description: Цена товара
+ *         stock:
+ *           type: number
+ *           description: Количество товара на складе
+ */
+
+/**
+ * @swagger
+ * /api/catalogs:
+ *   get:
+ *     summary: Получение списка всех товаров
+ *     tags: [catalogs]
+ *     responses:
+ *       '200':
+ *         description: Успешный запрос
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Catalog'
+ */
 app.get('/api/catalogs', (req, res) => {
     res.json(catalogs);
 });
 
+/**
+ * @swagger
+ * /api/catalogs/{id}:
+ *   get:
+ *     summary: Получение товара по ID
+ *     tags: [catalogs]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         schema:
+ *           type: string
+ *         required: true
+ *         description: Уникальный идентификатор товара
+ *     responses:
+ *       '200':
+ *         description: Успешный запрос
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Catalog'
+ *       '404':
+ *         description: Товар не найден
+ */
 app.get('/api/catalogs/:id', (req, res) => {
     const catalog = catalogs.find(u => u.id === req.params.id);
     if (!catalog) {
@@ -53,6 +147,50 @@ app.get('/api/catalogs/:id', (req, res) => {
     res.json(catalog);
 });
 
+/**
+ * @swagger
+ * /api/catalogs:
+ *   post:
+ *     summary: Добавление нового товара в каталог
+ *     tags: [catalogs]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - title
+ *               - category
+ *               - description
+ *               - price
+ *               - stock
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 description: Название товара
+ *               category:
+ *                 type: string
+ *                 description: Категория товара
+ *               description:
+ *                 type: string
+ *                 description: Описание товара
+ *               price:
+ *                 type: number
+ *                 description: Цена товара
+ *               stock:
+ *                 type: number
+ *                 description: Количество товара на складе
+ *     responses:
+ *       '201':
+ *         description: Товар успешно добавлен
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Catalog'
+ *       '400':
+ *         description: Некорректные данные запроса
+ */
 app.post('/api/catalogs', (req, res) => {
     let items = req.body;
     if (!Array.isArray(items)) {
@@ -77,7 +215,54 @@ app.post('/api/catalogs', (req, res) => {
     res.status(201).json(Array.isArray(req.body) ? resultList : resultList[0]); 
 });
 
-
+/**
+ * @swagger
+ * /api/catalogs/{id}:
+ *   patch:
+ *     summary: Обновление данных о товаре
+ *     tags: [catalogs]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         schema:
+ *           type: string
+ *         required: true
+ *         description: Уникальный идентификатор товара
+ *     requestBody:
+ *       required: true
+ *       description: Данные для обновления товара
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 description: Название товара
+ *               category:
+ *                 type: string
+ *                 description: Категория товара
+ *               description:
+ *                 type: string
+ *                 description: Описание товара
+ *               price:
+ *                 type: number
+ *                 description: Цена товара
+ *               stock:
+ *                 type: number
+ *                 description: Количество товара на складе
+ *     responses:
+ *       '200':
+ *         description: Товар обновлен успешно
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Catalog'
+ *       '400':
+ *         description: Некорректные данные запроса
+ *       '404':
+ *         description: Товар не найден
+ */
 app.patch('/api/catalogs/:id', (req, res) => {
     const catalog = catalogs.find(u => u.id === req.params.id);
     if (!catalog) {
@@ -95,6 +280,25 @@ app.patch('/api/catalogs/:id', (req, res) => {
     res.json(catalog);
 });
 
+/**
+ * @swagger
+ * /api/catalogs/{id}:
+ *   delete:
+ *     summary: Удаление товара
+ *     tags: [catalogs]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         schema:
+ *           type: string
+ *         required: true
+ *         description: Уникальный идентификатор товара
+ *     responses:
+ *       '204':
+ *         description: Товар успешно удален
+ *       '404':
+ *         description: Товар не найден
+ */
 app.delete('/api/catalogs/:id', (req, res) => {
     const initialLength = catalogs.length;
     catalogs = catalogs.filter(u => u.id !== req.params.id);
