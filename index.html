@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Для Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Цвет темы для браузера -->
+    <meta name="theme-color" content="#0c1222">
+
+    <!-- Для iOS (иконка на домашний экран) -->
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <!-- Для iOS (статус бар) -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="icons/android-chrome-192x192.png" sizes="192x192">
+    <link rel="stylesheet" href="styles.css">
+    <title>Заметки Pro — Твой Оффлайн Органайзер</title>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div id="status-indicator" class="status-pill online">ОНЛАЙН</div>
+            <h1>Заметки Pro</h1>
+            
+            <!-- Навигация App Shell -->
+            <nav class="tabs">
+                <button id="home-btn" class="tab active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Главная
+                </button>
+                <button id="about-btn" class="tab">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    О нас
+                </button>
+            </nav>
+        </header>
+
+        <!-- Контейнер для динамического контента -->
+        <main id="app-content"></main>
+
+        <!-- Настройки Push-уведомлений -->
+        <footer class="push-controls">
+            <button id="enable-push">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                Включить уведомления
+            </button>
+            <button id="disable-push" class="btn-danger" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 01-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0118 8"/><path d="M6.26 6.26A5.86 5.86 0 006 8c0 7-3 9-3 9h14"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                Отключить уведомления
+            </button>
+        </footer>
+    </div>
+
+    <!-- Подключение Socket.io и скриптов -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
